@@ -3,30 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cek Kelayakan & Checklist Adopsi - Dinsos Jatim</title>
+  <title>Permohonan Adopsi - Dinas Sosial Provinsi Jawa Timur</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans">
 
   <!-- Header -->
   <header class="bg-blue-700 text-white py-6 shadow-md">
-    <div class="max-w-4xl mx-auto px-4">
-      <h1 class="text-2xl font-bold">Checklist Permohonan Adopsi (Level 1)</h1>
-      <p class="text-blue-100 text-sm mt-1">
-        Penyerahan Langsung (Private Adoption) Antar WNI — Dinas Sosial Provinsi Jawa Timur[span_0](start_span)[span_0](end_span)[span_1](start_span)[span_1](end_span)
-      </p>
+    <div class="max-w-4xl mx-auto px-4 flex justify-between items-center gap-4">
+      <div>
+        <h1 class="text-2xl font-bold">Permohonan Adopsi Online (COTA)</h1>
+        <p class="text-blue-100 text-sm mt-1">
+          Penyerahan Langsung (Private Adoption) Antar WNI — Dinas Sosial Provinsi Jawa Timur
+        </p>
+      </div>
+      <a href="admin.html" class="text-xs bg-blue-800 hover:bg-blue-900 px-3 py-2 rounded-lg shrink-0">
+        Portal Petugas →
+      </a>
     </div>
   </header>
 
   <main class="max-w-4xl mx-auto px-4 py-8 space-y-8">
 
-    <!-- Bagian 1: Skrining Syarat Materil -->
+    <!-- Bagian 1: Skrining Syarat Materil & Identitas -->
     <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-      <h2 class="text-lg font-bold text-slate-800 mb-4">1. Tes Kelayakan Awal (Syarat Materil)</h2>
+      <h2 class="text-lg font-bold text-slate-800 mb-4">1. Data COTA & Tes Kelayakan Awal</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium mb-1">Nama Calon Orang Tua Angkat (COTA)</label>
           <input type="text" id="namaCota" placeholder="Contoh: Budi & Ani"
+            class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Nomor HP / WhatsApp</label>
+          <input type="tel" id="noHp" placeholder="Contoh: 081234567890"
             class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
         </div>
         <div>
@@ -54,10 +65,10 @@
           <input type="number" id="jmlAnak" placeholder="0"
             class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
         </div>
-        <div class="md:col-span-2">
+        <div class="flex items-end pb-2">
           <label class="inline-flex items-center space-x-2 text-sm">
             <input type="checkbox" id="seagama" class="w-4 h-4 text-blue-600 rounded" />
-            <span>Agama COTA dan Calon Anak Angkat (CAA) <strong>sama (seagama)</strong></span>
+            <span>Agama COTA dan CAA <strong>sama (seagama)</strong></span>
           </label>
         </div>
       </div>
@@ -79,37 +90,43 @@
         </span>
       </div>
 
-      <!-- Progress Bar -->
       <div class="w-full bg-slate-200 rounded-full h-2.5 mb-5">
         <div id="progresBar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
       </div>
 
-      <div id="daftarDokumen" class="space-y-2 max-h-[500px] overflow-y-auto pr-2">
-        <!-- Diisi otomatis oleh JavaScript -->
+      <div id="daftarDokumen" class="space-y-2 max-h-[420px] overflow-y-auto pr-2"></div>
+    </section>
+
+    <!-- Bagian 3: Kirim Permohonan ke Supabase -->
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-4 justify-between items-center">
+      <div>
+        <h2 class="font-bold text-slate-800">3. Kirim Permohonan ke Petugas</h2>
+        <p class="text-sm text-slate-600">
+          Data Anda akan langsung masuk ke antrean verifikasi Dinsos Kab/Kota.
+        </p>
+      </div>
+      <div class="flex gap-3 shrink-0">
+        <button onclick="kirimWhatsApp()"
+          class="bg-green-600 hover:bg-green-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium">
+          Kirim via WA
+        </button>
+        <button id="btnKirim" onclick="kirimPermohonan()"
+          class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow">
+          Kirim Permohonan
+        </button>
       </div>
     </section>
 
-    <!-- Bagian 3: Aksi Ekspor / WhatsApp -->
-    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3 justify-between items-center">
-      <p class="text-sm text-slate-600">
-        Sudah selesai mencentang? Simpan hasil atau kirim ringkasannya ke petugas.
-      </p>
-      <div class="flex gap-3">
-        <button onclick="window.print()"
-          class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium">
-          Cetak / Simpan PDF
-        </button>
-        <button onclick="kirimWhatsApp()"
-          class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
-          Kirim via WhatsApp
-        </button>
-      </div>
-    </section>
+    <!-- Notifikasi Sukses -->
+    <div id="hasilKirim" class="hidden p-4 rounded-xl text-sm border"></div>
 
   </main>
 
   <script>
-    // Data 32 Persyaratan sesuai dokumen Dinsos Jatim (Juli 2024)
+    const SUPABASE_URL = "https://oguohqferzhsklyvagvj.supabase.co";
+    const SUPABASE_KEY = "TEMPEL_ANON_KEY_EYJ_KAMU_DI_SINI";
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const dokumen = [
       "1. Surat Rekomendasi pengangkatan anak dari Kepala Dinsos Kab/Kota",
       "2. Laporan Sosial dari Pekerja Sosial Setempat / Dinas Sosial",
@@ -146,8 +163,6 @@
     ];
 
     const container = document.getElementById("daftarDokumen");
-
-    // Render daftar dokumen ke halaman
     dokumen.forEach((item, index) => {
       const checked = localStorage.getItem("doc_" + index) === "true" ? "checked" : "";
       const row = document.createElement("label");
@@ -196,11 +211,49 @@
 
       if (masalah.length === 0) {
         box.classList.add("bg-green-50", "text-green-800", "border", "border-green-200");
-        box.innerHTML = "✅ <strong>Memenuhi Syarat Materil Awal!</strong> Silakan lanjutkan melengkapi 32 berkas di bawah ini.";
+        box.innerHTML = "✅ <strong>Memenuhi Syarat Materil Awal!</strong> Silakan lanjutkan melengkapi berkas dan klik Kirim Permohonan.";
       } else {
         box.classList.add("bg-red-50", "text-red-800", "border", "border-red-200");
         box.innerHTML = "⚠️ <strong>Belum Memenuhi Syarat Awal:</strong><ul class='list-disc ml-5 mt-1'>" +
           masalah.map(m => `<li>${m}</li>`).join("") + "</ul>";
+      }
+    }
+
+    async function kirimPermohonan() {
+      const nama_cota = document.getElementById("namaCota").value.trim();
+      const no_hp = document.getElementById("noHp").value.trim();
+      if (!nama_cota) {
+        alert("Mohon isi Nama Calon Orang Tua Angkat terlebih dahulu.");
+        return;
+      }
+
+      const btn = document.getElementById("btnKirim");
+      btn.disabled = true;
+      btn.textContent = "Mengirim...";
+
+      const acak = Math.floor(100 + Math.random() * 900);
+      const no_registrasi = `ADOP-2026-${acak}`;
+      const dokumen_json = {};
+      dokumen.forEach((_, i) => {
+        dokumen_json[`dok_${i + 1}`] = localStorage.getItem("doc_" + i) === "true";
+      });
+
+      const { error } = await db
+        .from("permohonan_adopsi")
+        .insert([{ no_registrasi, nama_cota, no_hp, status: "Verifikasi Kab/Kota", dokumen_json }]);
+
+      btn.disabled = false;
+      btn.textContent = "Kirim Permohonan";
+
+      const box = document.getElementById("hasilKirim");
+      box.classList.remove("hidden", "bg-green-50", "text-green-800", "border-green-200", "bg-red-50", "text-red-800", "border-red-200");
+
+      if (error) {
+        box.classList.add("bg-red-50", "text-red-800", "border-red-200");
+        box.innerHTML = `❌ Gagal mengirim permohonan: ${error.message}`;
+      } else {
+        box.classList.add("bg-green-50", "text-green-800", "border-green-200");
+        box.innerHTML = `✅ <strong>Permohonan Berhasil Terkirim!</strong><br>Nomor Registrasi Anda: <strong class="font-mono">${no_registrasi}</strong>. Petugas Dinsos Kab/Kota akan segera memverifikasi berkas Anda.`;
       }
     }
 
@@ -216,7 +269,6 @@
       window.open(`https://wa.me/?text=${pesan}`, "_blank");
     }
 
-    // Inisialisasi progres saat halaman dimuat
     updateProgres();
   </script>
 </body>
