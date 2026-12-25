@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Kelayakan & Checklist Adopsi - Dinsos Jatim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+  <!-- Header -->
+  <header class="bg-blue-700 text-white py-6 shadow-md">
+    <div class="max-w-4xl mx-auto px-4">
+      <h1 class="text-2xl font-bold">Checklist Permohonan Adopsi (Level 1)</h1>
+      <p class="text-blue-100 text-sm mt-1">
+        Penyerahan Langsung (Private Adoption) Antar WNI — Dinas Sosial Provinsi Jawa Timur[span_0](start_span)[span_0](end_span)[span_1](start_span)[span_1](end_span)
+      </p>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- Bagian 1: Skrining Syarat Materil -->
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+      <h2 class="text-lg font-bold text-slate-800 mb-4">1. Tes Kelayakan Awal (Syarat Materil)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Nama Calon Orang Tua Angkat (COTA)</label>
+          <input type="text" id="namaCota" placeholder="Contoh: Budi & Ani"
+            class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Usia Suami (tahun) <span class="text-slate-400">(30–55)</span></label>
+          <input type="number" id="usiaSuami" placeholder="35"
+            class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Usia Istri (tahun) <span class="text-slate-400">(30–55)</span></label>
+          <input type="number" id="usiaIstri" placeholder="32"
+            class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Usia Calon Anak Angkat (tahun) <span class="text-slate-400">(&lt; 18)</span></label>
+          <input type="number" id="usiaAnak" placeholder="5"
+            class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Usia Perkawinan (tahun) <span class="text-slate-400">(Min. 5)</span></label>
+          <input type="number" id="usiaNikah" placeholder="6"
+            class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Jumlah Anak Kandung <span class="text-slate-400">(Maks. 1)</span></label>
+          <input type="number" id="jmlAnak" placeholder="0"
+            class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="inline-flex items-center space-x-2 text-sm">
+            <input type="checkbox" id="seagama" class="w-4 h-4 text-blue-600 rounded" />
+            <span>Agama COTA dan Calon Anak Angkat (CAA) <strong>sama (seagama)</strong></span>
+          </label>
+        </div>
+      </div>
+
+      <button onclick="cekKelayakan()"
+        class="mt-5 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2 rounded-lg text-sm transition">
+        Cek Kelayakan Sekarang
+      </button>
+
+      <div id="hasilKelayakan" class="mt-4 hidden p-4 rounded-lg text-sm font-medium"></div>
+    </section>
+
+    <!-- Bagian 2: Checklist 32 Dokumen -->
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <h2 class="text-lg font-bold text-slate-800">2. Daftar Periksa 32 Dokumen Persyaratan</h2>
+        <span id="progresBadge" class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">
+          0 / 32 Siap (0%)
+        </span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-slate-200 rounded-full h-2.5 mb-5">
+        <div id="progresBar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div id="daftarDokumen" class="space-y-2 max-h-[500px] overflow-y-auto pr-2">
+        <!-- Diisi otomatis oleh JavaScript -->
+      </div>
+    </section>
+
+    <!-- Bagian 3: Aksi Ekspor / WhatsApp -->
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3 justify-between items-center">
+      <p class="text-sm text-slate-600">
+        Sudah selesai mencentang? Simpan hasil atau kirim ringkasannya ke petugas.
+      </p>
+      <div class="flex gap-3">
+        <button onclick="window.print()"
+          class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium">
+          Cetak / Simpan PDF
+        </button>
+        <button onclick="kirimWhatsApp()"
+          class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+          Kirim via WhatsApp
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Data 32 Persyaratan sesuai dokumen Dinsos Jatim (Juli 2024)
+    const dokumen = [
+      "1. Surat Rekomendasi pengangkatan anak dari Kepala Dinsos Kab/Kota",
+      "2. Laporan Sosial dari Pekerja Sosial Setempat / Dinas Sosial",
+      "3. Permohonan izin pengangkatan anak kepada Dinas Sosial Prov. Jatim",
+      "4. Surat penyerahan CAA dari ortu kandung kepada COTA (Asli)",
+      "5. Fotokopi Akta Kelahiran CAA",
+      "6. Fotokopi KTP / KK Orang Tua Kandung CAA",
+      "7. Fotokopi KTP saksi-saksi dari pihak Orang Tua Kandung CAA",
+      "8. Fotokopi KTP COTA",
+      "9. Fotokopi Kartu Keluarga (KK) COTA",
+      "10. Fotokopi KTP saksi-saksi dari pihak COTA",
+      "11. Fotokopi Surat Nikah / Akta Perkawinan COTA",
+      "12. Fotokopi Akta Kelahiran COTA",
+      "13. SKCK COTA dari Polres / Polrestabes (Asli)",
+      "14. Surat keterangan sehat COTA dari RS Pemerintah (Asli)",
+      "15. Surat keterangan kesehatan jiwa COTA dari dokter spesialis jiwa RS Pemerintah (Asli)",
+      "16. Surat keterangan fungsi organ reproduksi COTA dari dokter obgyn RS Pemerintah (Asli)",
+      "17. Foto COTA 4x6 dan foto CAA masing-masing 1 lembar tertempel pada surat permohonan",
+      "18. Keterangan penghasilan dari tempat kerja / kepala desa/kelurahan",
+      "19. Surat pernyataan bermaterai: tujuan demi kepentingan terbaik, kesejahteraan & perlindungan anak",
+      "20. Surat pernyataan motivasi bermaterai demi kepentingan terbaik & perlindungan anak",
+      "21. Surat pernyataan & jaminan bermaterai bahwa seluruh dokumen sah & sesuai fakta",
+      "22. Surat pernyataan bermaterai memperlakukan anak angkat sama dengan anak kandung",
+      "23. Surat pernyataan bermaterai akan memberitahukan asal-usul & ortu kandung",
+      "24. Surat pernyataan bermaterai memberikan hibah sebagian harta bagi anak angkat",
+      "25. Surat pernyataan persetujuan adopsi dari pihak keluarga COTA (suami) bermaterai",
+      "26. Surat pernyataan persetujuan adopsi dari pihak keluarga COTA (istri) bermaterai",
+      "27. Surat pernyataan bermaterai memberikan asuransi dan pendidikan",
+      "28. Surat pernyataan bermaterai tidak berhak jadi wali nikah & memberi kuasa wali hakim",
+      "29. Surat izin dari ortu kandung/wali sah/kerabat COTA bermaterai*",
+      "30. Surat pernyataan persetujuan anak kandung COTA bermaterai* (jika mampu berpendapat)",
+      "31. Surat keterangan Domisili RT** (jika tempat tinggal tidak sesuai KTP)",
+      "32. Fotokopi Surat Nikah / Akta Perkawinan Orang Tua Kandung**"
+    ];
+
+    const container = document.getElementById("daftarDokumen");
+
+    // Render daftar dokumen ke halaman
+    dokumen.forEach((item, index) => {
+      const checked = localStorage.getItem("doc_" + index) === "true" ? "checked" : "";
+      const row = document.createElement("label");
+      row.className = "flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm";
+      row.innerHTML = `
+        <input type="checkbox" ${checked} onchange="simpanProgres(${index}, this.checked)"
+          class="mt-0.5 w-4 h-4 text-blue-600 rounded shrink-0" />
+        <span>${item}</span>
+      `;
+      container.appendChild(row);
+    });
+
+    function simpanProgres(index, isChecked) {
+      localStorage.setItem("doc_" + index, isChecked);
+      updateProgres();
+    }
+
+    function updateProgres() {
+      let selesai = 0;
+      dokumen.forEach((_, i) => {
+        if (localStorage.getItem("doc_" + i) === "true") selesai++;
+      });
+      const persen = Math.round((selesai / dokumen.length) * 100);
+      document.getElementById("progresBadge").textContent = `${selesai} / ${dokumen.length} Siap (${persen}%)`;
+      document.getElementById("progresBar").style.width = persen + "%";
+    }
+
+    function cekKelayakan() {
+      const suami = Number(document.getElementById("usiaSuami").value);
+      const istri = Number(document.getElementById("usiaIstri").value);
+      const anak = Number(document.getElementById("usiaAnak").value);
+      const nikah = Number(document.getElementById("usiaNikah").value);
+      const jmlAnak = Number(document.getElementById("jmlAnak").value);
+      const seagama = document.getElementById("seagama").checked;
+
+      const box = document.getElementById("hasilKelayakan");
+      box.classList.remove("hidden", "bg-green-50", "text-green-800", "bg-red-50", "text-red-800");
+
+      const masalah = [];
+      if (suami < 30 || suami > 55) masalah.push("Usia suami harus 30–55 tahun");
+      if (istri < 30 || istri > 55) masalah.push("Usia istri harus 30–55 tahun");
+      if (anak >= 18) masalah.push("Usia calon anak angkat harus di bawah 18 tahun");
+      if (nikah < 5) masalah.push("Usia perkawinan minimal 5 tahun");
+      if (jmlAnak > 1) masalah.push("Maksimal memiliki 1 anak kandung");
+      if (!seagama) masalah.push("Agama COTA dan calon anak angkat harus sama");
+
+      if (masalah.length === 0) {
+        box.classList.add("bg-green-50", "text-green-800", "border", "border-green-200");
+        box.innerHTML = "✅ <strong>Memenuhi Syarat Materil Awal!</strong> Silakan lanjutkan melengkapi 32 berkas di bawah ini.";
+      } else {
+        box.classList.add("bg-red-50", "text-red-800", "border", "border-red-200");
+        box.innerHTML = "⚠️ <strong>Belum Memenuhi Syarat Awal:</strong><ul class='list-disc ml-5 mt-1'>" +
+          masalah.map(m => `<li>${m}</li>`).join("") + "</ul>";
+      }
+    }
+
+    function kirimWhatsApp() {
+      const nama = document.getElementById("namaCota").value || "Calon Orang Tua Angkat";
+      let selesai = 0;
+      dokumen.forEach((_, i) => {
+        if (localStorage.getItem("doc_" + i) === "true") selesai++;
+      });
+      const pesan = encodeURIComponent(
+        `Halo Petugas Dinsos, saya ${nama}. Saya sudah melakukan cek mandiri persyaratan adopsi. Progres berkas saya saat ini: ${selesai}/32 dokumen siap.`
+      );
+      window.open(`https://wa.me/?text=${pesan}`, "_blank");
+    }
+
+    // Inisialisasi progres saat halaman dimuat
+    updateProgres();
+  </script>
+</body>
+</html>
