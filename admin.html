@@ -7,19 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-  <!-- Layar Login Petugas -->
-<div id="layarLogin" class="max-w-sm mx-auto mt-16 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-  <h2 class="text-lg font-bold text-slate-800 mb-1">🔐 Login Petugas Dinsos</h2>
-  <p class="text-xs text-slate-500 mb-4">Masukkan PIN petugas untuk membuka dasbor verifikasi.</p>
-  <input type="password" id="inputPin" placeholder="PIN Petugas (default: 123456)"
-    class="w-full border rounded-lg px-3 py-2 text-sm mb-3 focus:ring-2 focus:ring-slate-500 outline-none" />
-  <button onclick="cekLogin()"
-    class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2 rounded-lg text-sm font-semibold">
-    Masuk ke Dasbor
-  </button>
-  <p id="pesanLogin" class="text-xs text-red-600 mt-2 hidden"></p>
-</div>
-
+  
 <body class="bg-slate-100 text-slate-800 font-sans">
 
   <header class="bg-slate-900 text-white py-5 shadow">
@@ -33,6 +21,18 @@
       </a>
     </div>
   </header>
+  <!-- Layar Login Petugas -->
+<div id="layarLogin" class="max-w-sm mx-auto mt-16 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+  <h2 class="text-lg font-bold text-slate-800 mb-1">🔐 Login Petugas Dinsos</h2>
+  <p class="text-xs text-slate-500 mb-4">Masukkan PIN petugas untuk membuka dasbor verifikasi.</p>
+  <input type="password" id="inputPin" placeholder="PIN Petugas (default: 123456)"
+    class="w-full border rounded-lg px-3 py-2 text-sm mb-3 focus:ring-2 focus:ring-slate-500 outline-none" />
+  <button onclick="cekLogin()"
+    class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2 rounded-lg text-sm font-semibold">
+    Masuk ke Dasbor
+  </button>
+  <p id="pesanLogin" class="text-xs text-red-600 mt-2 hidden"></p>
+</div>
 <main id="kontenAdmin" class="hidden max-w-6xl mx-auto px-4 py-8">
   <main class="max-w-6xl mx-auto px-4 py-8">
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
