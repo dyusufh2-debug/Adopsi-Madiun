@@ -25,6 +25,22 @@
   </header>
 
   <main class="max-w-4xl mx-auto px-4 py-8 space-y-8">
+<!-- Fitur Lacak Status Permohonan -->
+<section class="bg-white p-6 rounded-xl shadow-sm border border-blue-200">
+  <h2 class="text-lg font-bold text-slate-800 mb-2">🔍 Lacak Status Permohonan</h2>
+  <p class="text-xs text-slate-500 mb-3">
+    Sudah pernah mengirim permohonan? Masukkan Nomor Registrasi Anda (contoh: <code class="font-mono">ADOP-2026-001</code>).
+  </p>
+  <div class="flex flex-col sm:flex-row gap-2">
+    <input type="text" id="inputCariReg" placeholder="ADOP-2026-XXX"
+      class="flex-1 border rounded-lg px-3 py-2 text-sm font-mono uppercase focus:ring-2 focus:ring-blue-500 outline-none" />
+    <button onclick="lacakStatus()"
+      class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded-lg text-sm font-semibold shrink-0">
+      Cek Status
+    </button>
+  </div>
+  <div id="hasilLacak" class="mt-4 hidden p-4 rounded-lg text-sm border"></div>
+</section>
 
     <!-- Bagian 1: Skrining Syarat Materil & Identitas -->
     <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
@@ -299,6 +315,45 @@
     }
 
     updateProgres();
+    async function lacakStatus() {
+  const noReg = document.getElementById("inputCariReg").value.trim().toUpperCase();
+  const box = document.getElementById("hasilLacak");
+  if (!noReg) {
+    alert("Masukkan Nomor Registrasi terlebih dahulu.");
+    return;
+  }
+
+  box.classList.remove("hidden", "bg-green-50", "border-green-200", "bg-yellow-50", "border-yellow-200", "bg-red-50", "border-red-200", "bg-slate-50", "border-slate-200");
+  box.innerHTML = "Mencari data...";
+
+  const { data, error } = await db
+    .from("permohonan_adopsi")
+    .select("*")
+    .eq("no_registrasi", noReg)
+    .limit(1);
+
+  if (error || !data || data.length === 0) {
+    box.classList.add("bg-red-50", "border-red-200");
+    box.innerHTML = `❌ Nomor registrasi <strong>${noReg}</strong> tidak ditemukan. Pastikan penulisan sudah benar.`;
+    return;
+  }
+
+  const row = data[0];
+  box.classList.add("bg-slate-50", "border-slate-200");
+  box.innerHTML = `
+    <div class="space-y-1">
+      <div><strong>No. Registrasi:</strong> <span class="font-mono">${row.no_registrasi}</span></div>
+      <div><strong>Nama COTA:</strong> ${row.nama_cota}</div>
+      <div><strong>Status Saat Ini:</strong>
+        <span class="inline-block bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold text-xs">${row.status}</span>
+      </div>
+      <div><strong>Tanggal Diterima:</strong> ${row.tgl_diterima || "-"}</div>
+      <div><strong>Catatan Kab/Kota:</strong> ${row.catatan_kabkota || "<em>Belum ada catatan</em>"}</div>
+      <div><strong>Catatan Provinsi:</strong> ${row.catatan_provinsi || "<em>Belum ada catatan</em>"}</div>
+    </div>
+  `;
+}
+
   </script>
 </body>
 </html>
