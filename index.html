@@ -37,7 +37,7 @@
         </div>
         <div>
           <label class="block text-sm font-medium mb-1">Nomor HP / WhatsApp</label>
-          <input type="tel" id="noHp" placeholder="Contoh: 081234567890"
+          <input type="tel" id="noHp" placeholder="Contoh: 088970887187"
             class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
         </div>
         <div>
@@ -97,10 +97,20 @@
       <div id="daftarDokumen" class="space-y-2 max-h-[420px] overflow-y-auto pr-2"></div>
     </section>
 
-    <!-- Bagian 3: Kirim Permohonan ke Supabase -->
+    <!-- Bagian 3: Upload Berkas -->
+    <section class="bg-blue-50 border border-blue-200 rounded-xl p-6">
+      <h2 class="text-base font-bold text-slate-800 mb-1">3. Upload Berkas Gabungan (PDF / Foto)</h2>
+      <p class="text-xs text-slate-600 mb-3">
+        Opsional: unggah 1 file PDF/JPG/PNG (misalnya scan KTP/KK atau berkas gabungan persyaratan).
+      </p>
+      <input type="file" id="fileBerkas" accept=".pdf,.jpg,.jpeg,.png"
+        class="text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-700 file:text-white hover:file:bg-blue-800" />
+    </section>
+
+    <!-- Bagian 4: Kirim Permohonan ke Supabase -->
     <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-4 justify-between items-center">
       <div>
-        <h2 class="font-bold text-slate-800">3. Kirim Permohonan ke Petugas</h2>
+        <h2 class="font-bold text-slate-800">4. Kirim Permohonan ke Petugas</h2>
         <p class="text-sm text-slate-600">
           Data Anda akan langsung masuk ke antrean verifikasi Dinsos Kab/Kota.
         </p>
@@ -117,7 +127,7 @@
       </div>
     </section>
 
-    <!-- Notifikasi Sukses -->
+    <!-- Notifikasi Sukses / Gagal -->
     <div id="hasilKirim" class="hidden p-4 rounded-xl text-sm border"></div>
 
   </main>
@@ -237,6 +247,25 @@
       dokumen.forEach((_, i) => {
         dokumen_json[`dok_${i + 1}`] = localStorage.getItem("doc_" + i) === "true";
       });
+
+      // Proses Upload File ke Bucket Supabase Storage
+      const fileInput = document.getElementById("fileBerkas");
+      if (fileInput && fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const fileName = `${no_registrasi}_${Date.now()}_${file.name}`;
+        const { error: uploadError } = await db.storage
+          .from("berkas-adopsi")
+          .upload(fileName, file);
+
+        if (!uploadError) {
+          const { data: pubData } = db.storage
+            .from("berkas-adopsi")
+            .getPublicUrl(fileName);
+          dokumen_json.file_url = pubData.publicUrl;
+        } else {
+          alert("Gagal upload file: " + uploadError.message);
+        }
+      }
 
       const { error } = await db
         .from("permohonan_adopsi")
