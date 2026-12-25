@@ -35,7 +35,7 @@
           <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b">
             <tr>
               <th class="px-4 py-3">No. Reg</th>
-              <th class="px-4 py-3">Nama COTA & HP</th>
+              <th class="px-4 py-3">Nama COTA & Berkas</th>
               <th class="px-4 py-3">Tgl Diterima</th>
               <th class="px-4 py-3">Status</th>
               <th class="px-4 py-3">Catatan Kab/Kota</th>
@@ -81,6 +81,13 @@
           <td class="px-4 py-3">
             <div class="font-medium">${row.nama_cota}</div>
             <div class="text-xs text-slate-500">${row.no_hp || "-"}</div>
+            ${row.dokumen_json && row.dokumen_json.file_url
+              ? `<a href="${row.dokumen_json.file_url}" target="_blank"
+                    class="inline-block mt-1 text-xs text-blue-600 hover:underline font-medium">
+                    📎 Lihat Berkas
+                 </a>`
+              : `<div class="text-xs text-slate-400 mt-1">Tanpa lampiran</div>`
+            }
           </td>
           <td class="px-4 py-3 text-xs">${row.tgl_diterima || "-"}</td>
           <td class="px-4 py-3">
