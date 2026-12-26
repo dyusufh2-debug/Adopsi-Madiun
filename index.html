@@ -6,6 +6,27 @@
   <title>Permohonan Adopsi - Dinas Sosial Provinsi Jawa Timur</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #areaCetak, #areaCetak * {
+        visibility: visible;
+      }
+      #areaCetak {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 24px;
+        background: white;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans">
 
@@ -25,22 +46,24 @@
   </header>
 
   <main class="max-w-4xl mx-auto px-4 py-8 space-y-8">
-<!-- Fitur Lacak Status Permohonan -->
-<section class="bg-white p-6 rounded-xl shadow-sm border border-blue-200">
-  <h2 class="text-lg font-bold text-slate-800 mb-2">🔍 Lacak Status Permohonan</h2>
-  <p class="text-xs text-slate-500 mb-3">
-    Sudah pernah mengirim permohonan? Masukkan Nomor Registrasi Anda (contoh: <code class="font-mono">ADOP-2026-001</code>).
-  </p>
-  <div class="flex flex-col sm:flex-row gap-2">
-    <input type="text" id="inputCariReg" placeholder="ADOP-2026-XXX"
-      class="flex-1 border rounded-lg px-3 py-2 text-sm font-mono uppercase focus:ring-2 focus:ring-blue-500 outline-none" />
-    <button onclick="lacakStatus()"
-      class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded-lg text-sm font-semibold shrink-0">
-      Cek Status
-    </button>
-  </div>
-  <div id="hasilLacak" class="mt-4 hidden p-4 rounded-lg text-sm border"></div>
-</section>
+
+    <!-- Fitur Lacak Status Permohonan -->
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-blue-200">
+      <h2 class="text-lg font-bold text-slate-800 mb-2">🔍 Lacak Status Permohonan</h2>
+      <p class="text-xs text-slate-500 mb-3">
+        Sudah pernah mengirim permohonan? Masukkan Nomor Registrasi Anda (contoh: <code class="font-mono">ADOP-2026-001</code>).
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input type="text" id="inputCariReg" placeholder="ADOP-2026-XXX"
+          onkeydown="if(event.key==='Enter') lacakStatus()"
+          class="flex-1 border rounded-lg px-3 py-2 text-sm font-mono uppercase focus:ring-2 focus:ring-blue-500 outline-none" />
+        <button onclick="lacakStatus()"
+          class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded-lg text-sm font-semibold shrink-0">
+          Cek Status
+        </button>
+      </div>
+      <div id="hasilLacak" class="mt-4 hidden p-4 rounded-lg text-sm border"></div>
+    </section>
 
     <!-- Bagian 1: Skrining Syarat Materil & Identitas -->
     <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
@@ -53,7 +76,7 @@
         </div>
         <div>
           <label class="block text-sm font-medium mb-1">Nomor HP / WhatsApp</label>
-          <input type="tel" id="noHp" placeholder="Contoh: 088970887187"
+          <input type="tel" id="noHp" placeholder="Contoh: 081234567890"
             class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
         </div>
         <div>
@@ -147,6 +170,53 @@
     <div id="hasilKirim" class="hidden p-4 rounded-xl text-sm border"></div>
 
   </main>
+
+  <!-- Area Khusus Cetak / PDF Bukti Registrasi -->
+  <div id="areaCetak" class="hidden">
+    <div class="border-2 border-slate-800 p-8 max-w-2xl mx-auto font-sans text-slate-900">
+      <div class="text-center border-b-2 border-slate-800 pb-4 mb-6">
+        <h1 class="text-xl font-bold uppercase">Bukti Registrasi Permohonan Adopsi</h1>
+        <p class="text-sm mt-1">Penyerahan Langsung (Private Adoption) Antar WNI — Dinas Sosial Provinsi Jawa Timur</p>
+      </div>
+
+      <table class="w-full text-sm mb-6">
+        <tr>
+          <td class="py-2 font-semibold w-48">Nomor Registrasi</td>
+          <td class="py-2">: <span id="cetakNoReg" class="font-mono font-bold"></span></td>
+        </tr>
+        <tr>
+          <td class="py-2 font-semibold">Nama COTA</td>
+          <td class="py-2">: <span id="cetakNama"></span></td>
+        </tr>
+        <tr>
+          <td class="py-2 font-semibold">Nomor HP / WhatsApp</td>
+          <td class="py-2">: <span id="cetakHp"></span></td>
+        </tr>
+        <tr>
+          <td class="py-2 font-semibold">Tanggal Diterima</td>
+          <td class="py-2">: <span id="cetakTanggal"></span></td>
+        </tr>
+        <tr>
+          <td class="py-2 font-semibold">Status Terakhir</td>
+          <td class="py-2">: <span id="cetakStatus" class="font-bold"></span></td>
+        </tr>
+        <tr>
+          <td class="py-2 font-semibold">Progres Berkas Checklist</td>
+          <td class="py-2">: <span id="cetakProgres"></span></td>
+        </tr>
+      </table>
+
+      <div class="bg-slate-100 border border-slate-300 p-3 text-xs leading-relaxed mb-6">
+        <strong>Catatan:</strong> Simpan bukti registrasi ini dengan baik. Gunakan <strong>Nomor Registrasi</strong> di atas
+        untuk melacak perkembangan verifikasi berkas Anda (Dinsos Kab/Kota → Dinsos Provinsi Jawa Timur).
+      </div>
+
+      <div class="flex justify-between text-xs text-slate-500 pt-4 border-t border-slate-300">
+        <span>Dicetak pada: <span id="cetakWaktu"></span></span>
+        <span>Sistem Permohonan Adopsi Online</span>
+      </div>
+    </div>
+  </div>
 
   <script>
     const SUPABASE_URL = "https://oguohqferzhsklyvagvj.supabase.co";
@@ -245,6 +315,21 @@
       }
     }
 
+    function cetakBukti(noReg, nama, hp, tanggal, status, progresText) {
+      document.getElementById("cetakNoReg").textContent = noReg;
+      document.getElementById("cetakNama").textContent = nama;
+      document.getElementById("cetakHp").textContent = hp || "-";
+      document.getElementById("cetakTanggal").textContent = tanggal;
+      document.getElementById("cetakStatus").textContent = status;
+      document.getElementById("cetakProgres").textContent = progresText;
+      document.getElementById("cetakWaktu").textContent = new Date().toLocaleString("id-ID");
+
+      const area = document.getElementById("areaCetak");
+      area.classList.remove("hidden");
+      window.print();
+      area.classList.add("hidden");
+    }
+
     async function kirimPermohonan() {
       const nama_cota = document.getElementById("namaCota").value.trim();
       const no_hp = document.getElementById("noHp").value.trim();
@@ -260,11 +345,14 @@
       const acak = Math.floor(100 + Math.random() * 900);
       const no_registrasi = `ADOP-2026-${acak}`;
       const dokumen_json = {};
+      let selesai = 0;
       dokumen.forEach((_, i) => {
-        dokumen_json[`dok_${i + 1}`] = localStorage.getItem("doc_" + i) === "true";
+        const isDone = localStorage.getItem("doc_" + i) === "true";
+        dokumen_json[`dok_${i + 1}`] = isDone;
+        if (isDone) selesai++;
       });
 
-      // Proses Upload File ke Bucket Supabase Storage
+      // Upload File ke Bucket Supabase Storage
       const fileInput = document.getElementById("fileBerkas");
       if (fileInput && fileInput.files.length > 0) {
         const file = fileInput.files[0];
@@ -297,9 +385,75 @@
         box.classList.add("bg-red-50", "text-red-800", "border-red-200");
         box.innerHTML = `❌ Gagal mengirim permohonan: ${error.message}`;
       } else {
+        const tglHariIni = new Date().toISOString().split("T")[0];
+        const progresTeks = `${selesai} / ${dokumen.length} dokumen siap`;
         box.classList.add("bg-green-50", "text-green-800", "border-green-200");
-        box.innerHTML = `✅ <strong>Permohonan Berhasil Terkirim!</strong><br>Nomor Registrasi Anda: <strong class="font-mono">${no_registrasi}</strong>. Petugas Dinsos Kab/Kota akan segera memverifikasi berkas Anda.`;
+        box.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              ✅ <strong>Permohonan Berhasil Terkirim!</strong><br>
+              Nomor Registrasi Anda: <strong class="font-mono">${no_registrasi}</strong>.
+            </div>
+            <button onclick="cetakBukti('${no_registrasi}', '${nama_cota.replace(/'/g, "\\'")}', '${no_hp}', '${tglHariIni}', 'Verifikasi Kab/Kota', '${progresTeks}')"
+              class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-semibold shrink-0">
+              🖨️ Cetak / Simpan PDF
+            </button>
+          </div>
+        `;
       }
+    }
+
+    async function lacakStatus() {
+      const noReg = document.getElementById("inputCariReg").value.trim().toUpperCase();
+      const box = document.getElementById("hasilLacak");
+      if (!noReg) {
+        alert("Masukkan Nomor Registrasi terlebih dahulu.");
+        return;
+      }
+
+      box.classList.remove("hidden", "bg-red-50", "border-red-200", "bg-slate-50", "border-slate-200");
+      box.innerHTML = "Mencari data...";
+
+      const { data, error } = await db
+        .from("permohonan_adopsi")
+        .select("*")
+        .eq("no_registrasi", noReg)
+        .limit(1);
+
+      if (error || !data || data.length === 0) {
+        box.classList.add("bg-red-50", "border-red-200");
+        box.innerHTML = `❌ Nomor registrasi <strong>${noReg}</strong> tidak ditemukan. Pastikan penulisan sudah benar.`;
+        return;
+      }
+
+      const row = data[0];
+      let jmlSiap = 0;
+      if (row.dokumen_json) {
+        for (let i = 1; i <= 32; i++) {
+          if (row.dokumen_json[`dok_${i}`]) jmlSiap++;
+        }
+      }
+      const progresTeks = `${jmlSiap} / 32 dokumen siap`;
+
+      box.classList.add("bg-slate-50", "border-slate-200");
+      box.innerHTML = `
+        <div class="space-y-1.5">
+          <div><strong>No. Registrasi:</strong> <span class="font-mono">${row.no_registrasi}</span></div>
+          <div><strong>Nama COTA:</strong> ${row.nama_cota}</div>
+          <div><strong>Status Saat Ini:</strong>
+            <span class="inline-block bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold text-xs">${row.status}</span>
+          </div>
+          <div><strong>Tanggal Diterima:</strong> ${row.tgl_diterima || "-"}</div>
+          <div><strong>Catatan Kab/Kota:</strong> ${row.catatan_kabkota || "<em>Belum ada catatan</em>"}</div>
+          <div><strong>Catatan Provinsi:</strong> ${row.catatan_provinsi || "<em>Belum ada catatan</em>"}</div>
+          <div class="pt-2">
+            <button onclick="cetakBukti('${row.no_registrasi}', '${row.nama_cota.replace(/'/g, "\\'")}', '${row.no_hp || "-"}', '${row.tgl_diterima || "-"}', '${row.status}', '${progresTeks}')"
+              class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-1.5 rounded-lg text-xs font-semibold">
+              🖨️ Cetak / Simpan PDF Bukti
+            </button>
+          </div>
+        </div>
+      `;
     }
 
     function kirimWhatsApp() {
@@ -315,45 +469,6 @@
     }
 
     updateProgres();
-    async function lacakStatus() {
-  const noReg = document.getElementById("inputCariReg").value.trim().toUpperCase();
-  const box = document.getElementById("hasilLacak");
-  if (!noReg) {
-    alert("Masukkan Nomor Registrasi terlebih dahulu.");
-    return;
-  }
-
-  box.classList.remove("hidden", "bg-green-50", "border-green-200", "bg-yellow-50", "border-yellow-200", "bg-red-50", "border-red-200", "bg-slate-50", "border-slate-200");
-  box.innerHTML = "Mencari data...";
-
-  const { data, error } = await db
-    .from("permohonan_adopsi")
-    .select("*")
-    .eq("no_registrasi", noReg)
-    .limit(1);
-
-  if (error || !data || data.length === 0) {
-    box.classList.add("bg-red-50", "border-red-200");
-    box.innerHTML = `❌ Nomor registrasi <strong>${noReg}</strong> tidak ditemukan. Pastikan penulisan sudah benar.`;
-    return;
-  }
-
-  const row = data[0];
-  box.classList.add("bg-slate-50", "border-slate-200");
-  box.innerHTML = `
-    <div class="space-y-1">
-      <div><strong>No. Registrasi:</strong> <span class="font-mono">${row.no_registrasi}</span></div>
-      <div><strong>Nama COTA:</strong> ${row.nama_cota}</div>
-      <div><strong>Status Saat Ini:</strong>
-        <span class="inline-block bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold text-xs">${row.status}</span>
-      </div>
-      <div><strong>Tanggal Diterima:</strong> ${row.tgl_diterima || "-"}</div>
-      <div><strong>Catatan Kab/Kota:</strong> ${row.catatan_kabkota || "<em>Belum ada catatan</em>"}</div>
-      <div><strong>Catatan Provinsi:</strong> ${row.catatan_provinsi || "<em>Belum ada catatan</em>"}</div>
-    </div>
-  `;
-}
-
   </script>
 </body>
 </html>
