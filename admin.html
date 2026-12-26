@@ -16,6 +16,7 @@
         <p class="text-slate-300 text-xs mt-1">Alur: Dinsos Kab/Kota → Dinsos Provinsi Jawa Timur</p>
       </div>
       <div class="flex items-center gap-2">
+        <span id="infoEmail" class="hidden text-xs text-slate-300"></span>
         <button id="btnLogout" onclick="logoutPetugas()" class="hidden text-xs bg-red-600 hover:bg-red-700 px-3 py-2 rounded-lg">
           Keluar
         </button>
@@ -26,14 +27,16 @@
     </div>
   </header>
 
-  <!-- Layar Login Petugas -->
+  <!-- Layar Login Petugas (Supabase Auth) -->
   <div id="layarLogin" class="max-w-sm mx-auto mt-16 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
     <h2 class="text-lg font-bold text-slate-800 mb-1">🔐 Login Petugas Dinsos</h2>
-    <p class="text-xs text-slate-500 mb-4">Masukkan PIN petugas untuk membuka dasbor verifikasi.</p>
-    <input type="password" id="inputPin" placeholder="PIN Petugas (default: 123456)"
-      onkeydown="if(event.key==='Enter') cekLogin()"
+    <p class="text-xs text-slate-500 mb-4">Masuk dengan akun email & password yang terdaftar di Supabase.</p>
+    <input type="email" id="inputEmail" placeholder="Email petugas"
       class="w-full border rounded-lg px-3 py-2 text-sm mb-3 focus:ring-2 focus:ring-slate-500 outline-none" />
-    <button onclick="cekLogin()"
+    <input type="password" id="inputPassword" placeholder="Password"
+      onkeydown="if(event.key==='Enter') loginPetugas()"
+      class="w-full border rounded-lg px-3 py-2 text-sm mb-3 focus:ring-2 focus:ring-slate-500 outline-none" />
+    <button id="btnLogin" onclick="loginPetugas()"
       class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2 rounded-lg text-sm font-semibold">
       Masuk ke Dasbor
     </button>
@@ -75,36 +78,62 @@
 
   <script>
     const SUPABASE_URL = "https://oguohqferzhsklyvagvj.supabase.co";
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ndW9ocWZlcnpoc2tseXZhZ3ZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTY3NzUsImV4cCI6MjExMzczMjc3NX0.W8pQ76_ZeSpShVDC52uIJ5SMCyA88BPdv6-eiONeASE";
-    const PIN_PETUGAS = "123456";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ndW9ocWZlcnpoc2tseXZhZ3ZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTY3NzUsImV4cCI6MjExMzczMjc3NX0.W8pQ76_ZeSpShVDC52uIJ5SMCyA88BPdv6-eiONeAS";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    function cekLogin() {
-      const input = document.getElementById("inputPin").value.trim();
+    async function loginPetugas() {
+      const email = document.getElementById("inputEmail").value.trim();
+      const password = document.getElementById("inputPassword").value;
       const pesan = document.getElementById("pesanLogin");
-      if (input === PIN_PETUGAS) {
-        sessionStorage.setItem("petugas_login", "ya");
-        pesan.classList.add("hidden");
-        tampilkanDasbor();
-      } else {
-        pesan.textContent = "PIN salah. Silakan coba lagi.";
+      const btn = document.getElementById("btnLogin");
+
+      if (!email || !password) {
+        pesan.textContent = "Email dan password wajib diisi.";
         pesan.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+      pesan.classList.add("hidden");
+
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = "Masuk ke Dasbor";
+
+      if (error) {
+        pesan.textContent = "Login gagal: " + error.message;
+        pesan.classList.remove("hidden");
+      } else {
+        tampilkanDasbor(data.user);
       }
     }
 
-    function tampilkanDasbor() {
+    function tampilkanDasbor(user) {
       document.getElementById("layarLogin").classList.add("hidden");
       document.getElementById("kontenAdmin").classList.remove("hidden");
       document.getElementById("btnLogout").classList.remove("hidden");
+      const infoEmail = document.getElementById("infoEmail");
+      infoEmail.textContent = user.email;
+      infoEmail.classList.remove("hidden");
       muatData();
     }
 
-    function logoutPetugas() {
-      sessionStorage.removeItem("petugas_login");
-      document.getElementById("inputPin").value = "";
+    async function logoutPetugas() {
+      await db.auth.signOut();
+      document.getElementById("inputPassword").value = "";
       document.getElementById("kontenAdmin").classList.add("hidden");
       document.getElementById("btnLogout").classList.add("hidden");
+      document.getElementById("infoEmail").classList.add("hidden");
       document.getElementById("layarLogin").classList.remove("hidden");
+    }
+
+    async function cekSesi() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session && session.user) {
+        tampilkanDasbor(session.user);
+      }
     }
 
     async function muatData() {
@@ -184,9 +213,7 @@
       }
     }
 
-    if (sessionStorage.getItem("petugas_login") === "ya") {
-      tampilkanDasbor();
-    }
+    cekSesi();
   </script>
 </body>
 </html>
